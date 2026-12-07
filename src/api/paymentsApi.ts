@@ -2,7 +2,7 @@ import axios from "axios";
 import { API_URL } from "../constants";
 import { PaymentSearchResponse } from "../types/payment";
 
-interface PaymentSearchParams {
+export interface PaymentSearchParams {
   page: number;
   pageSize: number;
 }
