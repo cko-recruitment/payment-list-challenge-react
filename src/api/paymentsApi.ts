@@ -3,6 +3,7 @@ import { API_URL } from "../constants";
 import { PaymentSearchResponse } from "../types/payment";
 
 export interface PaymentSearchParams {
+  search?: string;
   page: number;
   pageSize: number;
 }

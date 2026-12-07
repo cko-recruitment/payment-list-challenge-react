@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, expect, test } from "vitest";
 import { API_URL } from "../constants";
@@ -31,10 +31,49 @@ test("shows a spinner, then the payments", async () => {
   expect(screen.queryByRole("status")).toBeNull();
 });
 
-test("shows an error message when the request fails", async () => {
-  server.use(http.get(`*${API_URL}`, () => new HttpResponse(null, { status: 500 })));
+test.each([
+  { status: 404, message: I18N.PAYMENT_NOT_FOUND },
+  { status: 500, message: I18N.INTERNAL_SERVER_ERROR },
+  { status: 401, message: I18N.SOMETHING_WENT_WRONG },
+])("shows '$message' for a $status error", async ({ status, message }) => {
+  server.use(http.get(`*${API_URL}`, () => new HttpResponse(null, { status })));
+  renderPage();
+
+  expect((await screen.findByRole("alert")).textContent).toBe(message);
+  expect(screen.queryByRole("table")).toBeNull();
+});
+
+test("shows a general error when there is no response", async () => {
+  server.use(http.get(`*${API_URL}`, () => HttpResponse.error()));
   renderPage();
 
   expect((await screen.findByRole("alert")).textContent).toBe(I18N.SOMETHING_WENT_WRONG);
-  expect(screen.queryByRole("table")).toBeNull();
+});
+
+test("only searches when the form is submitted, and ignores extra spaces", async () => {
+  renderPage();
+  await screen.findByText("pay_134_2");
+
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: " pay_134_1 " } });
+  expect(screen.queryByText("pay_134_2")).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: I18N.SEARCH_BUTTON }));
+  await waitFor(() => expect(screen.getAllByRole("row")).toHaveLength(2));
+  expect(screen.getByText("pay_134_1")).toBeTruthy();
+});
+
+test("only sends the search parameter when there is a search", async () => {
+  const requests: string[] = [];
+  server.use(
+    http.get(`*${API_URL}`, ({ request }) => {
+      requests.push(new URL(request.url).search);
+      return HttpResponse.json({ payments: [], total: 0, page: 1, pageSize: 5 });
+    }),
+  );
+  renderPage();
+  await waitFor(() => expect(requests).toEqual(["?page=1&pageSize=5"]));
+
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "pay_134_1" } });
+  fireEvent.click(screen.getByRole("button", { name: I18N.SEARCH_BUTTON }));
+  await waitFor(() => expect(requests[1]).toBe("?search=pay_134_1&page=1&pageSize=5"));
 });
