@@ -18,6 +18,13 @@ export const PaymentsPage = () => {
     pageSize: PAGE_SIZE,
   });
 
+  const clearFilters = () => {
+    setSearchInput("");
+    setSearchParam("");
+  };
+
+  const showClearButton = searchParam !== "";
+
   return (
     <Container>
       <Title>{I18N.PAGE_TITLE}</Title>
@@ -25,6 +32,8 @@ export const PaymentsPage = () => {
         value={searchInput}
         onChange={setSearchInput}
         onSearch={() => setSearchParam(searchInput.trim())}
+        onClear={clearFilters}
+        showClearButton={showClearButton}
       />
       {isPending && <Spinner role="status" aria-label={I18N.LOADING} />}
       {error && (

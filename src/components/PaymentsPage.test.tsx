@@ -77,3 +77,19 @@ test("only sends the search parameter when there is a search", async () => {
   fireEvent.click(screen.getByRole("button", { name: I18N.SEARCH_BUTTON }));
   await waitFor(() => expect(requests[1]).toBe("?search=pay_134_1&page=1&pageSize=5"));
 });
+
+test("shows Clear Filters after a search, and resets everything when clicked", async () => {
+  renderPage();
+  await screen.findByText("pay_134_2");
+  expect(screen.queryByRole("button", { name: I18N.CLEAR_FILTERS })).toBeNull();
+
+  const searchBox = screen.getByRole<HTMLInputElement>("searchbox");
+  fireEvent.change(searchBox, { target: { value: "pay_134_1" } });
+  fireEvent.click(screen.getByRole("button", { name: I18N.SEARCH_BUTTON }));
+  await waitFor(() => expect(screen.getAllByRole("row")).toHaveLength(2));
+
+  fireEvent.click(screen.getByRole("button", { name: I18N.CLEAR_FILTERS }));
+  expect(searchBox.value).toBe("");
+  expect(await screen.findByText("pay_134_2")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: I18N.CLEAR_FILTERS })).toBeNull();
+});
