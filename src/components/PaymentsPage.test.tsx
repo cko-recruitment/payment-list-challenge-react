@@ -119,3 +119,57 @@ test("filters by payment ID and currency together", async () => {
   expect(screen.getByText("pay_205_2")).toBeTruthy();
   expect(screen.getByText("pay_205_13")).toBeTruthy();
 });
+
+const getNextButton = () =>
+  screen.getByRole<HTMLButtonElement>("button", { name: I18N.NEXT_BUTTON });
+const getPreviousButton = () =>
+  screen.getByRole<HTMLButtonElement>("button", { name: I18N.PREVIOUS_BUTTON });
+
+test("goes to the next page and back again", async () => {
+  renderPage();
+  await screen.findByText("pay_134_1");
+
+  fireEvent.click(getNextButton());
+  expect(await screen.findByText("pay_456_1")).toBeTruthy();
+  expect(screen.getByText("Page 2")).toBeTruthy();
+  expect(getPreviousButton().disabled).toBe(false);
+
+  fireEvent.click(getPreviousButton());
+  expect(await screen.findByText("pay_134_1")).toBeTruthy();
+  expect(getPreviousButton().disabled).toBe(true);
+});
+
+test("disables Next on the last page", async () => {
+  renderPage();
+  await screen.findByText("pay_134_1");
+
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "GBP" } });
+  await waitFor(() => expect(screen.getAllByRole("cell", { name: "GBP" })).toHaveLength(5));
+
+  fireEvent.click(getNextButton());
+  expect(getNextButton().disabled).toBe(false);
+  fireEvent.click(getNextButton());
+  expect(screen.getByText("Page 3")).toBeTruthy();
+  expect(getNextButton().disabled).toBe(true);
+});
+
+test("goes back to page 1 when a filter changes", async () => {
+  renderPage();
+  await screen.findByText("pay_134_1");
+
+  fireEvent.click(getNextButton());
+  await screen.findByText("Page 2");
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "CZK" } });
+
+  expect(await screen.findByText("Page 1")).toBeTruthy();
+  expect(await screen.findByRole("cell", { name: "CZK" })).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: I18N.CLEAR_FILTERS }));
+  await screen.findByText("pay_134_1");
+  fireEvent.click(getNextButton());
+  await screen.findByText("Page 2");
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "pay_134_1" } });
+  fireEvent.click(screen.getByRole("button", { name: I18N.SEARCH_BUTTON }));
+
+  expect(screen.getByText("Page 1")).toBeTruthy();
+});

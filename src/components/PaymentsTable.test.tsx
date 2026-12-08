@@ -41,3 +41,10 @@ test("shows a dash when the customer or currency is missing", () => {
   expect(getCellTexts()[3]).toBe(I18N.EMPTY_CUSTOMER);
   expect(getCellTexts()[4]).toBe(I18N.EMPTY_CURRENCY);
 });
+
+test("keeps the headings and shows a message when there are no payments", () => {
+  render(<PaymentsTable payments={[]} />);
+
+  expect(getCellTexts()).toEqual([I18N.NO_PAYMENTS_FOUND]);
+  expect(screen.getAllByRole("columnheader")).toHaveLength(6);
+});

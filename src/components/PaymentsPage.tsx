@@ -2,8 +2,9 @@ import { useState } from "react";
 import { I18N } from "../constants/i18n";
 import { usePayments } from "../hooks/usePayments";
 import { getErrorMessage } from "../utils/errors";
-import { Container, ErrorBox, Spinner, Title } from "./components";
+import { Container, ErrorBox, Spinner, TableWrapper, Title } from "./components";
 import { CurrencyFilter } from "./CurrencyFilter";
+import { Pagination } from "./Pagination";
 import { PaymentsTable } from "./PaymentsTable";
 import { SearchField } from "./SearchField";
 
@@ -13,18 +14,30 @@ export const PaymentsPage = () => {
   const [searchInput, setSearchInput] = useState("");
   const [searchParam, setSearchParam] = useState("");
   const [currency, setCurrency] = useState("");
+  const [page, setPage] = useState(1);
 
-  const { data, error, isPending } = usePayments({
+  const { data, error, isPending, isPlaceholderData } = usePayments({
     search: searchParam || undefined,
     currency: currency || undefined,
-    page: 1,
+    page,
     pageSize: PAGE_SIZE,
   });
+
+  const applySearch = () => {
+    setSearchParam(searchInput.trim());
+    setPage(1);
+  };
+
+  const changeCurrency = (newCurrency: string) => {
+    setCurrency(newCurrency);
+    setPage(1);
+  };
 
   const clearFilters = () => {
     setSearchInput("");
     setSearchParam("");
     setCurrency("");
+    setPage(1);
   };
 
   const showClearButton = searchParam !== "" || currency !== "";
@@ -35,17 +48,26 @@ export const PaymentsPage = () => {
       <SearchField
         value={searchInput}
         onChange={setSearchInput}
-        onSearch={() => setSearchParam(searchInput.trim())}
+        onSearch={applySearch}
         onClear={clearFilters}
         showClearButton={showClearButton}
       >
-        <CurrencyFilter value={currency} onChange={setCurrency} />
+        <CurrencyFilter value={currency} onChange={changeCurrency} />
       </SearchField>
       {isPending && <Spinner role="status" aria-label={I18N.LOADING} />}
       {error && (
         <ErrorBox role="alert">{getErrorMessage(error.response?.status)}</ErrorBox>
       )}
-      {data && <PaymentsTable payments={data.payments} />}
+      {data && (
+        <TableWrapper style={{ opacity: isPlaceholderData ? 0.5 : 1 }}>
+          <PaymentsTable payments={data.payments} />
+          <Pagination
+            page={page}
+            totalPages={Math.ceil(data.total / PAGE_SIZE)}
+            onPageChange={setPage}
+          />
+        </TableWrapper>
+      )}
     </Container>
   );
 };
