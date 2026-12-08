@@ -18,6 +18,15 @@ test("goes back or forward one page", () => {
 });
 
 test.each([
+  { page: 2, totalPages: 16, label: "Page 2 / 16" },
+  { page: 1, totalPages: 1, label: "Page 1 / 1" },
+])("shows '$label' when there are $totalPages pages", ({ page, totalPages, label }) => {
+  render(<Pagination page={page} totalPages={totalPages} onPageChange={vi.fn()} />);
+
+  expect(screen.getByText(`Page ${page}`).parentElement?.textContent).toBe(label);
+});
+
+test.each([
   { where: "the first page", page: 1, totalPages: 3, previous: true, next: false },
   { where: "a middle page", page: 2, totalPages: 3, previous: false, next: false },
   { where: "the last page", page: 3, totalPages: 3, previous: false, next: true },

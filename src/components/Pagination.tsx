@@ -16,9 +16,9 @@ export const Pagination = ({ page, totalPages, onPageChange }: PaginationProps) 
     >
       {I18N.PREVIOUS_BUTTON}
     </PaginationButton>
-    <span aria-live="polite">
-      {I18N.PAGE_LABEL} {page}
-    </span>
+    <div aria-live="polite">
+      <span>{I18N.PAGE_LABEL} {page}</span> / {totalPages || 1}
+    </div>
     <PaginationButton
       type="button"
       disabled={page >= totalPages}

@@ -5,8 +5,8 @@ import { PaymentSearchResponse } from "../types/payment";
 export interface PaymentSearchParams {
   search?: string;
   currency?: string;
-  page: number;
-  pageSize: number;
+  page?: number;
+  pageSize?: number;
 }
 
 export const searchPayments = async (params: PaymentSearchParams) => {

@@ -65,7 +65,7 @@ export const PaymentsPage = () => {
               <Spinner role="status" aria-label={I18N.LOADING} />
             </div>
           )}
-          <div className="min-h-[323px]">
+          <div className="min-h-80">
             <PaymentsTable payments={data.payments} />
           </div>
           <Pagination
