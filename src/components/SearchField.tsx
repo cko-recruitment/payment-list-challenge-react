@@ -1,4 +1,4 @@
-import { FormEvent } from "react";
+import { FormEvent, ReactNode } from "react";
 import { I18N } from "../constants/i18n";
 import { ClearButton, FilterRow, SearchButton, SearchInput } from "./components";
 
@@ -8,6 +8,7 @@ interface SearchFieldProps {
   onSearch: () => void;
   onClear: () => void;
   showClearButton: boolean;
+  children: ReactNode;
 }
 
 export const SearchField = ({
@@ -16,6 +17,7 @@ export const SearchField = ({
   onSearch,
   onClear,
   showClearButton,
+  children,
 }: SearchFieldProps) => {
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -33,6 +35,7 @@ export const SearchField = ({
           value={value}
           onChange={(event) => onChange(event.target.value)}
         />
+        {children}
         <SearchButton type="submit">{I18N.SEARCH_BUTTON}</SearchButton>
         {showClearButton && (
           <ClearButton type="button" onClick={onClear}>

@@ -93,3 +93,29 @@ test("shows Clear Filters after a search, and resets everything when clicked", a
   expect(await screen.findByText("pay_134_2")).toBeTruthy();
   expect(screen.queryByRole("button", { name: I18N.CLEAR_FILTERS })).toBeNull();
 });
+
+test("filters by currency straight away, and Clear Filters resets it", async () => {
+  renderPage();
+  await screen.findByText("pay_134_1");
+
+  const currencyFilter = screen.getByRole<HTMLSelectElement>("combobox");
+  fireEvent.change(currencyFilter, { target: { value: "CZK" } });
+  await waitFor(() => expect(screen.getAllByRole("row")).toHaveLength(2));
+  expect(screen.getByRole("cell", { name: "CZK" })).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: I18N.CLEAR_FILTERS }));
+  expect(currencyFilter.value).toBe("");
+  expect(await screen.findByText("pay_134_1")).toBeTruthy();
+});
+
+test("filters by payment ID and currency together", async () => {
+  renderPage();
+
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "pay_205" } });
+  fireEvent.click(screen.getByRole("button", { name: I18N.SEARCH_BUTTON }));
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "EUR" } });
+
+  await waitFor(() => expect(screen.getAllByRole("row")).toHaveLength(3));
+  expect(screen.getByText("pay_205_2")).toBeTruthy();
+  expect(screen.getByText("pay_205_13")).toBeTruthy();
+});
