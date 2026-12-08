@@ -59,8 +59,15 @@ export const PaymentsPage = () => {
         <ErrorBox role="alert">{getErrorMessage(error.response?.status)}</ErrorBox>
       )}
       {data && (
-        <TableWrapper style={{ opacity: isPlaceholderData ? 0.5 : 1 }}>
-          <PaymentsTable payments={data.payments} />
+        <TableWrapper className="relative">
+          {isPlaceholderData && (
+            <div className="absolute inset-0 flex items-center justify-center bg-white/60">
+              <Spinner role="status" aria-label={I18N.LOADING} />
+            </div>
+          )}
+          <div className="min-h-[323px]">
+            <PaymentsTable payments={data.payments} />
+          </div>
           <Pagination
             page={page}
             totalPages={Math.ceil(data.total / PAGE_SIZE)}

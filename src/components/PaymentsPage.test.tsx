@@ -173,3 +173,15 @@ test("goes back to page 1 when a filter changes", async () => {
 
   expect(screen.getByText("Page 1")).toBeTruthy();
 });
+
+test("keeps the table on screen with a spinner while the next page loads", async () => {
+  renderPage();
+  await screen.findByText("pay_134_1");
+
+  fireEvent.click(getNextButton());
+  expect(screen.getByRole("status", { name: I18N.LOADING })).toBeTruthy();
+  expect(screen.getByText("pay_134_1")).toBeTruthy();
+
+  await screen.findByText("pay_456_1");
+  expect(screen.queryByRole("status")).toBeNull();
+});

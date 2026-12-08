@@ -32,7 +32,6 @@ export const PaymentsTable = ({ payments }: PaymentsTableProps) => (
     <TableBodyWrapper>
       {payments.length === 0 && (
         <tr>
-          {/* The height of 5 rows, so the message sits in the middle of the table */}
           <EmptyBox as="td" colSpan={6} className="h-[266px]">
             {I18N.NO_PAYMENTS_FOUND}
           </EmptyBox>
